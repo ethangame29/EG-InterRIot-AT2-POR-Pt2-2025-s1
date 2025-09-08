@@ -27,11 +27,26 @@
 WiFiClient client;
 Adafruit_MQTT_Client mqtt(&client, IO_SERVER, IO_SERVERPORT, IO_USERNAME, IO_KEY);
 
+#define TRIG 2
+#define ECHO 15
+
+float measureDistance() {
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  float time = pulseIn(ECHO, HIGH);
+  float distance = (time*0.0343)/2;
+  return distance;
+}
+
 void setup() {
   Serial.begin(115200);
 
   pinMode(LED_BLUE_WIFI, OUTPUT);
   pinMode(LED_GREEN_MQTT, OUTPUT);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
 
   bool wifiConnected = connectWIFI();
   if(wifiConnected) {
@@ -46,6 +61,8 @@ void setup() {
     sleep(10);
   }
   mqtt.publish(IO_FEED, "ESP32 Device has Connected");
+
+  mqtt.publish(IO_FEED, String(measureDistance()).c_str());
 
   delay(5000);
   sleep(10);
