@@ -37,8 +37,15 @@ void setup() {
     bool mqttConnected = connectMQTT();
     if(mqttConnected) {
       digitalWrite(LED_GREEN_MQTT, HIGH);
+    } else {
+      sleep(10);
     }
+  } else {
+    sleep(10);
   }
+  mqtt.publish(IO_FEED, "ESP32 Device has Connected");
+  delay(5000);
+  esp_deep_sleep_start();
 }
 
 void loop() {
@@ -53,7 +60,7 @@ bool connectWIFI() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
 
-  while (WiFi.status() != WL_CONNECTED){
+  while (WiFi.status() != WL_CONNECTED && trys <= 5){
     Serial.print(".");
     delay(1000);
     trys++;
@@ -62,9 +69,15 @@ bool connectWIFI() {
       trys = 0;
     }
   }
-  Serial.print("\nConnected to WiFi Network: " + WiFi.SSID());
-  
-  return true;
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("\nConnected to WiFi Network: " + WiFi.SSID());
+    return true;
+  } else {
+    Serial.print("\nFailed to Connect to WiFi Network, Code: ");
+    Serial.print(WiFi.status());
+    return false;
+  }
 }
 
 bool connectMQTT() {
@@ -73,9 +86,8 @@ bool connectMQTT() {
 
   Serial.println("\nConnecting to MQTT");
 
-  while ((mqttConnectionResult = mqtt.connect()) != 0) {
+  while ((mqttConnectionResult = mqtt.connect()) != 0 && trys <= 5) {
     Serial.print(".");
-    Serial.print(mqtt.connect());
     delay(1000);
     trys++;
     if (trys >= 10) {
@@ -86,7 +98,19 @@ bool connectMQTT() {
       mqtt.disconnect();
     }
   }
-  Serial.print("\nConnected to MQTT Server");
 
-  return true;
+  if (mqttConnectionResult == 0) {
+    Serial.print("\nConnected to MQTT Server");
+    return true;
+  } else {
+    Serial.print("\nFailed to Connect to MQTT Server, Code: ");
+    Serial.print(mqttConnectionResult);
+    return false;
+  }
+}
+
+void sleep(int seconds) {
+  esp_sleep_enable_timer_wakeup(seconds * 1000000);
+  Serial.print("\nEntering Sleep.");
+  esp_deep_sleep_start();
 }

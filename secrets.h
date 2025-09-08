@@ -11,6 +11,6 @@
 
  #define IO_USERNAME "EthanGame"
  #define IO_KEY "aio_ujms78kFqA5KfJoK57YWjNBhgFjq"
- #define IO_FEED "feeds/mqtt-ethan-game"
+ #define IO_FEED "EthanGame/feeds/inter-riot-devices"
  #define IO_SERVER "io.adafruit.com"
  #define IO_SERVERPORT 1883
