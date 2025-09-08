@@ -29,8 +29,10 @@ Adafruit_MQTT_Client mqtt(&client, IO_SERVER, IO_SERVERPORT, IO_USERNAME, IO_KEY
 
 void setup() {
   Serial.begin(115200);
+
   pinMode(LED_BLUE_WIFI, OUTPUT);
   pinMode(LED_GREEN_MQTT, OUTPUT);
+
   bool wifiConnected = connectWIFI();
   if(wifiConnected) {
     digitalWrite(LED_BLUE_WIFI, HIGH);
@@ -44,8 +46,9 @@ void setup() {
     sleep(10);
   }
   mqtt.publish(IO_FEED, "ESP32 Device has Connected");
+
   delay(5000);
-  esp_deep_sleep_start();
+  sleep(10);
 }
 
 void loop() {
