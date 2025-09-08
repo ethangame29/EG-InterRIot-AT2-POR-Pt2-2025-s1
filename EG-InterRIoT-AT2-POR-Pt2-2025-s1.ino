@@ -21,8 +21,9 @@
 
 #include <secrets.h>
 
-#define LED_BLUE_WIFI 12
-#define LED_GREEN_MQTT 33
+#define LED_RED 13
+#define LED_BLUE 12
+#define LED_GREEN 33
 
 WiFiClient client;
 Adafruit_MQTT_Client mqtt(&client, IO_SERVER, IO_SERVERPORT, IO_USERNAME, IO_KEY);
@@ -39,30 +40,51 @@ float measureDistance() {
   return distance;
 }
 
+void flashlight(int led, int flashAmount) {
+  int loops = 0;
+  while (loops < flashAmount) {
+    digitalWrite(led, HIGH);
+    delay(200);
+    digitalWrite(led, LOW);
+    delay(400);
+    loops++;
+  }
+}
+
 void setup() {
   Serial.begin(115200);
 
-  pinMode(LED_BLUE_WIFI, OUTPUT);
-  pinMode(LED_GREEN_MQTT, OUTPUT);
+  pinMode(LED_RED, OUTPUT);
+  digitalWrite(LED_RED, HIGH);
+
+  pinMode(LED_BLUE, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
 
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);
 
   bool wifiConnected = connectWIFI();
   if(wifiConnected) {
-    digitalWrite(LED_BLUE_WIFI, HIGH);
+    digitalWrite(LED_RED, LOW);
+    flashlight(LED_GREEN, 2);
+
+    delay(1000);
+
     bool mqttConnected = connectMQTT();
     if(mqttConnected) {
-      digitalWrite(LED_GREEN_MQTT, HIGH);
+      flashlight(LED_GREEN, 3);
     } else {
       sleep(10);
     }
+
   } else {
     sleep(10);
   }
+
   mqtt.publish(IO_FEED, "ESP32 Device has Connected");
 
   mqtt.publish(IO_FEED, String(measureDistance()).c_str());
+  flashlight(LED_BLUE, 1);
 
   delay(5000);
   sleep(10);
