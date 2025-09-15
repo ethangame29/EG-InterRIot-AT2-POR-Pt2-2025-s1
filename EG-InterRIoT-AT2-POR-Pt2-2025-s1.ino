@@ -46,7 +46,7 @@ void flashlight(int led, int flashAmount) {
     digitalWrite(led, HIGH);
     delay(200);
     digitalWrite(led, LOW);
-    delay(400);
+    delay(200);
     loops++;
   }
 }
