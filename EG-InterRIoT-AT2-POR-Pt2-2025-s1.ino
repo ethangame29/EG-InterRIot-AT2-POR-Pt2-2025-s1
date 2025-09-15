@@ -11,7 +11,11 @@
  *
  *
  * Components & Identifiers:
- * 
+ * ESP32
+ * Red LED
+ * Blue LED
+ * Green LED
+ * Ultrasonic sensor
  *
  */
 
