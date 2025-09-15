@@ -4,7 +4,7 @@
  * Qualification:    ICT50220 Diploma of Information Technology (Advanced Programming)
  * Name:             Ethan Game
  * Student ID:       20122739
- * Year/Semester:    2025/S1
+ * Year/Semester:    2025/S2
  *
  * This Portfolio covers connecting to WiFi and utilizing power effiecency.
  * 
@@ -74,11 +74,11 @@ void setup() {
     if(mqttConnected) {
       flashlight(LED_GREEN, 3);
     } else {
-      sleep(10);
+      sleep(1800);
     }
 
   } else {
-    sleep(10);
+    sleep(1800);
   }
 
   mqtt.publish(IO_FEED, "ESP32 Device has Connected");
@@ -87,7 +87,7 @@ void setup() {
   flashlight(LED_BLUE, 1);
 
   delay(5000);
-  sleep(10);
+  sleep(1800);
 }
 
 void loop() {
@@ -104,7 +104,7 @@ bool connectWIFI() {
 
   while (WiFi.status() != WL_CONNECTED && trys <= 5){
     Serial.print(".");
-    delay(1000);
+    delay(10000);
     trys++;
     if (trys >= 10) {
       Serial.print("\n");
@@ -130,7 +130,7 @@ bool connectMQTT() {
 
   while ((mqttConnectionResult = mqtt.connect()) != 0 && trys <= 5) {
     Serial.print(".");
-    delay(1000);
+    delay(10000);
     trys++;
     if (trys >= 10) {
       Serial.print("\n");
